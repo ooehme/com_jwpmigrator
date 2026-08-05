@@ -1,0 +1,52 @@
+name: Build release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: zip
+          coverage: none
+
+      - name: Validate source
+        shell: bash
+        run: |
+          find src -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l script.php
+          php -l tools/build.php
+          php -l tools/src/PackageBuilder.php
+          php -l tools/src/PackageValidator.php
+          php -l tools/src/UpdateManifestValidator.php
+          node --check src/admin/media/js/api-transfer.js
+          php -r "exit(simplexml_load_file('jwpmigrator.xml') === false ? 1 : 0);"
+          php -r "exit(simplexml_load_file('updates.xml') === false ? 1 : 0);"
+          php -r "exit(parse_ini_file('src/admin/language/de-DE/com_jwpmigrator.ini') === false ? 1 : 0);"
+          php -r "exit(parse_ini_file('src/admin/language/en-GB/com_jwpmigrator.ini') === false ? 1 : 0);"
+
+      - name: Build Joomla package
+        run: php tools/build.php "${{ github.ref_name }}"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/com_jwpmigrator-${VERSION}.zip" \
+            --title "Joomla WordPress Migrator ${VERSION}" \
+            --generate-notes

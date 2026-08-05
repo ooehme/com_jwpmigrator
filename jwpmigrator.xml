@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" method="upgrade">
+    <name>com_jwpmigrator</name>
+    <element>com_jwpmigrator</element>
+    <author>Oliver Oehme</author>
+    <authorUrl>https://oliveroehme.de</authorUrl>
+    <creationDate>2026-08-05</creationDate>
+    <copyright>(C) 2026 Joomla WordPress Migrator</copyright>
+    <license>https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL</license>
+    <version>1.3.0</version>
+    <description>COM_JWPMIGRATOR_XML_DESCRIPTION</description>
+    <namespace path="src">OliverOehme\Component\Jwpmigrator</namespace>
+    <scriptfile>script.php</scriptfile>
+
+    <updateservers>
+        <server type="extension" priority="1" name="Joomla WordPress Migrator Updates">https://raw.githubusercontent.com/ooehme/com_jwpmigrator/main/updates.xml</server>
+    </updateservers>
+
+    <administration>
+        <menu view="dashboard">COM_JWPMIGRATOR</menu>
+        <files folder="administrator">
+            <filename>access.xml</filename>
+            <folder>language</folder>
+            <folder>media</folder>
+            <folder>services</folder>
+            <folder>src</folder>
+            <folder>tmpl</folder>
+        </files>
+    </administration>
+</extension>
